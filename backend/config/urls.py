@@ -16,6 +16,8 @@ urlpatterns = [
     path("api/", include("catalog.urls")),
     # Token login and logout, isolated for the future JWT migration.
     path("api/", include("accounts.urls")),
+    # Customer orders: creation, listing and detail scoped to the token owner.
+    path("api/", include("orders.urls")),
     # The contract: a machine-readable description of every operation of the API.
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
