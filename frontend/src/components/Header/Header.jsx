@@ -1,14 +1,26 @@
 import PropTypes from 'prop-types'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Button from '../Button/Button'
+import useAuth from '../../hooks/useAuth'
+import useCart from '../../hooks/useCart'
 import { UI_TEXT } from '../../utils/constants'
 
 /**
- * Site header with brand, primary navigation, favorites counter and theme
- * switch. It receives only the derived favorites count, never the full list.
+ * Site header with brand, primary navigation, cart counter, session controls
+ * and theme switch. It receives only the derived favorites count, never the
+ * full list.
  */
 function Header({ theme, onToggleTheme, favoritesCount = 0, showFavorites = true }) {
   const themeLabel = theme === 'dark' ? UI_TEXT.THEME_TO_LIGHT : UI_TEXT.THEME_TO_DARK
+  const navigate = useNavigate()
+  const { user, isAuthenticated, logout } = useAuth()
+  const { itemCount } = useCart()
+  const displayName = user?.first_name?.trim() || user?.username || ''
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/catalog')
+  }
 
   return (
     <header className="header">
@@ -21,20 +33,20 @@ function Header({ theme, onToggleTheme, favoritesCount = 0, showFavorites = true
         </Link>
 
         <nav className="header__nav" aria-label={UI_TEXT.NAV_LABEL}>
-          <Link to="/#featured" className="header__link">
-            {UI_TEXT.NAV_FEATURED}
-          </Link>
-          <Link to="/#movies" className="header__link">
-            {UI_TEXT.NAV_MOVIES}
-          </Link>
-          <Link to="/#footer" className="header__link">
-            {UI_TEXT.NAV_CONTACT}
-          </Link>
-          <Link to="/exams" className="header__link header__link--exams">
-            {UI_TEXT.NAV_EXAMS}
+          <Link to="/" className="header__link">
+            {UI_TEXT.NAV_HOME}
           </Link>
           <Link to="/catalog" className="header__link header__link--catalog">
             {UI_TEXT.NAV_CATALOG}
+          </Link>
+          <Link to="/cart" className="header__link header__link--cart">
+            {UI_TEXT.NAV_CART}
+          </Link>
+          <Link to="/orders" className="header__link">
+            {UI_TEXT.NAV_ORDERS}
+          </Link>
+          <Link to="/exams" className="header__link header__link--exams">
+            {UI_TEXT.NAV_EXAMS}
           </Link>
         </nav>
 
@@ -57,6 +69,38 @@ function Header({ theme, onToggleTheme, favoritesCount = 0, showFavorites = true
                 {favoritesCount}
               </span>
             </span>
+          )}
+
+          <Link
+            to="/cart"
+            className="header__cart"
+            title={`${UI_TEXT.NAV_CART}: ${itemCount}`}
+          >
+            <svg className="header__cart-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 4h-2l-1 2v1h2l2.4 9.2A2 2 0 0 0 10.3 18H19v-2h-8.7l-.5-2H19l2-8H6.2L5.7 4H7zm11 5-1 4H10.2l-1.1-4H18zM10 20a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"
+                fill="currentColor"
+              />
+            </svg>
+            <span className="sr-only">{`${UI_TEXT.NAV_CART}: ${itemCount}`}</span>
+            <span className="header__cart-count" aria-hidden="true">
+              {itemCount}
+            </span>
+          </Link>
+
+          {isAuthenticated ? (
+            <div className="header__session">
+              <span className="header__user" title={UI_TEXT.ORDERS_USER}>
+                {UI_TEXT.NAV_USER_GREETING}, {displayName}
+              </span>
+              <button type="button" className="header__logout" onClick={handleLogout}>
+                {UI_TEXT.NAV_LOGOUT}
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="header__login">
+              {UI_TEXT.NAV_LOGIN}
+            </Link>
           )}
 
           <Button

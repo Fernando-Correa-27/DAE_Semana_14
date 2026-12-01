@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Toaster, toast } from 'react-hot-toast'
+import { toast } from 'react-hot-toast'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import Hero from './components/Hero/Hero'
@@ -239,14 +239,6 @@ function App() {
         />
       </main>
       <Footer />
-
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 2600,
-          className: 'app-toast',
-        }}
-      />
 
       {selectedMovie && (
         <MovieDetailModal
