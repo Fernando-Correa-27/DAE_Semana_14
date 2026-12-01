@@ -99,6 +99,16 @@ ALLOWED_HOSTS = _allowed_hosts()
 # so credentials are not shared across origins.
 CORS_ALLOWED_ORIGINS = _cors_allowed_origins()
 CORS_ALLOW_CREDENTIALS = False
+# The token travels in this exact header, so the preflight must allow it.
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
 
 # The interface is never meant to be embedded in another site (SUI-05). The CSP
 # below is the modern half of the same control.
@@ -192,7 +202,8 @@ PAGE_SIZE = 5
 
 REST_FRAMEWORK = {
     # Identity comes from a token in the Authorization header: no cookies, no sessions.
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    # The class lives in accounts so week 15 can swap it for JWT in one place.
+    "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.TokenAuthentication"],
     # Two layers: you must be somebody (IsAuthenticated) and the role decides what you may do.
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

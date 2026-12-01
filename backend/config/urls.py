@@ -14,6 +14,8 @@ urlpatterns = [
     path("api/", include("quiz.urls")),
     # Catalog resources (categories and products) live next to the quiz API.
     path("api/", include("catalog.urls")),
+    # Token login and logout, isolated for the future JWT migration.
+    path("api/", include("accounts.urls")),
     # The contract: a machine-readable description of every operation of the API.
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
