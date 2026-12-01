@@ -17,3 +17,8 @@ class UserSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
     password = serializers.CharField(trim_whitespace=False, write_only=True)
+
+
+class LoginResponseSerializer(serializers.Serializer):
+    user = UserSerializer()
+    token = serializers.CharField()
