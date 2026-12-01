@@ -34,6 +34,7 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
+*.log
 
 # Editors and OS
 .vscode/*
