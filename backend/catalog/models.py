@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 
 
 class Category(models.Model):
@@ -41,6 +42,14 @@ class Product(models.Model):
         ordering = ["name"]
         verbose_name = "product"
         verbose_name_plural = "products"
+        constraints = [
+            # The application checks the stock before each purchase, but the
+            # database is the final guard against a negative value.
+            models.CheckConstraint(
+                condition=Q(stock__gte=0),
+                name="product_stock_non_negative",
+            ),
+        ]
 
     def __str__(self):
         return self.name
