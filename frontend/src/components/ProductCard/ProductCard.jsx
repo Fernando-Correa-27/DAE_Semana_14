@@ -2,6 +2,7 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import Button from '../Button/Button'
+import useCart from '../../hooks/useCart'
 import { UI_TEXT } from '../../utils/constants'
 import { formatCurrency } from '../../utils/currency'
 import './ProductCard.css'
@@ -9,8 +10,16 @@ import './ProductCard.css'
 /** Catalog card with the nested category returned by the product endpoint. */
 function ProductCard({ product, onDelete, isDeleting = false }) {
   const [imageFailed, setImageFailed] = useState(false)
+  const [added, setAdded] = useState(false)
+  const { addItem } = useCart()
   const showImage = Boolean(product.image) && !imageFailed
   const lowStock = product.stock <= 5
+  const outOfStock = product.stock < 1
+
+  const handleAdd = () => {
+    addItem(product)
+    setAdded(true)
+  }
 
   return (
     <article className="product-card">
@@ -32,7 +41,9 @@ function ProductCard({ product, onDelete, isDeleting = false }) {
       </div>
 
       <div className="product-card__body">
-        <h3 className="product-card__name">{product.name}</h3>
+        <h3 className="product-card__name">
+          <Link to={`/catalog/${product.id}`}>{product.name}</Link>
+        </h3>
         <p className="product-card__description">{product.description}</p>
 
         <dl className="product-card__meta">
@@ -47,6 +58,25 @@ function ProductCard({ product, onDelete, isDeleting = false }) {
             </dd>
           </div>
         </dl>
+
+        <div className="product-card__shop">
+          <Link to={`/catalog/${product.id}`} className="btn btn--secondary btn--sm">
+            {UI_TEXT.CATALOG_VIEW}
+          </Link>
+          <Button
+            size="sm"
+            disabled={outOfStock}
+            onClick={handleAdd}
+            aria-label={`${UI_TEXT.CATALOG_ADD} ${product.name} ${UI_TEXT.NAV_CART}`}
+          >
+            {outOfStock ? UI_TEXT.PRODUCT_DETAIL_OUT_OF_STOCK : UI_TEXT.CATALOG_ADD}
+          </Button>
+        </div>
+        {added && (
+          <p className="product-card__feedback" role="status">
+            {UI_TEXT.PRODUCT_DETAIL_ADDED}
+          </p>
+        )}
 
         <div className="product-card__actions">
           <Link to={`/catalog/${product.id}/edit`} className="btn btn--ghost btn--sm">
