@@ -1,7 +1,6 @@
 from django.contrib.auth import authenticate
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -26,7 +25,10 @@ class LoginView(APIView):
         )
         if user is None or not user.is_active:
             # Deliberately generic: it never reveals whether the username exists.
-            raise AuthenticationFailed("Credenciales inválidas.")
+            return Response(
+                {"detail": "Credenciales inválidas."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
 
         token, _ = Token.objects.get_or_create(user=user)
         return Response(
