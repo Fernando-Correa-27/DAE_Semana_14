@@ -1,6 +1,8 @@
 export const STORAGE_KEYS = {
   THEME: 'theme',
   FAVORITES: 'favorites',
+  AUTH: 'dae.auth',
+  CART: 'dae.cart',
 }
 
 /**
@@ -8,13 +10,19 @@ export const STORAGE_KEYS = {
  * interface can be translated without touching component logic.
  */
 export const UI_TEXT = {
-  APP_TITLE: import.meta.env.VITE_APP_TITLE || 'Cartelera de Cine',
+  APP_TITLE: import.meta.env.VITE_APP_TITLE || 'Tienda Nova',
 
+  NAV_HOME: 'Inicio',
   NAV_FEATURED: 'Destacada',
   NAV_MOVIES: 'Cartelera',
   NAV_CONTACT: 'Contacto',
   NAV_EXAMS: 'Exámenes',
   NAV_CATALOG: 'Catálogo',
+  NAV_CART: 'Carrito',
+  NAV_ORDERS: 'Mis pedidos',
+  NAV_LOGIN: 'Ingresar',
+  NAV_LOGOUT: 'Salir',
+  NAV_USER_GREETING: 'Hola',
   NAV_LABEL: 'Navegación principal',
 
   EXAMS_EYEBROW: 'Servicios Web',
@@ -99,6 +107,8 @@ export const UI_TEXT = {
   CATALOG_DELETED: 'Producto eliminado correctamente.',
   CATALOG_IMAGE_ALT: 'Imagen de',
   CATALOG_NO_IMAGE: 'Sin imagen',
+  CATALOG_VIEW: 'Ver detalle',
+  CATALOG_ADD: 'Agregar',
 
   PRODUCT_FORM_CREATE_TITLE: 'Nuevo producto',
   PRODUCT_FORM_EDIT_TITLE: 'Editar producto',
@@ -125,6 +135,75 @@ export const UI_TEXT = {
   PRODUCT_FORM_LOADING: 'Cargando producto…',
   PRODUCT_FORM_NOT_FOUND: 'No se encontró el producto solicitado.',
   PRODUCT_FORM_LOAD_ERROR: 'No se pudo cargar el producto.',
+
+  LOGIN_EYEBROW: 'Cuenta de cliente',
+  LOGIN_TITLE: 'Ingresar a la tienda',
+  LOGIN_SUBTITLE:
+    'Usa las credenciales entregadas en clase para confirmar pedidos y consultar tu historial.',
+  LOGIN_USERNAME: 'Usuario',
+  LOGIN_USERNAME_PLACEHOLDER: 'Escribe tu usuario',
+  LOGIN_PASSWORD: 'Contraseña',
+  LOGIN_PASSWORD_PLACEHOLDER: 'Escribe tu contraseña',
+  LOGIN_SUBMIT: 'Ingresar',
+  LOGIN_SUBMITTING: 'Ingresando…',
+  LOGIN_REQUIRED: 'Debes ingresar para continuar.',
+  LOGIN_INVALID: 'Credenciales inválidas. Revisa el usuario y la contraseña.',
+  LOGIN_NETWORK_ERROR:
+    'No se pudo conectar con el servidor. Comprueba que el backend esté en marcha.',
+  LOGIN_ALREADY: 'Ya tienes una sesión activa.',
+
+  PRODUCT_DETAIL_EYEBROW: 'Detalle del producto',
+  PRODUCT_DETAIL_BACK: 'Volver al catálogo',
+  PRODUCT_DETAIL_LOADING: 'Cargando producto…',
+  PRODUCT_DETAIL_NOT_FOUND: 'No se encontró el producto solicitado.',
+  PRODUCT_DETAIL_ADD: 'Agregar al carrito',
+  PRODUCT_DETAIL_ADDED: 'Producto agregado al carrito.',
+  PRODUCT_DETAIL_QUANTITY: 'Cantidad',
+  PRODUCT_DETAIL_OUT_OF_STOCK: 'Sin existencias',
+  PRODUCT_DETAIL_AVAILABLE: 'Disponibles',
+  PRODUCT_DETAIL_CART: 'Ir al carrito',
+
+  CART_EYEBROW: 'Compra',
+  CART_TITLE: 'Carrito de compras',
+  CART_SUBTITLE: 'Revisa tus productos antes de confirmar el pedido.',
+  CART_EMPTY_TITLE: 'Tu carrito está vacío',
+  CART_EMPTY_MESSAGE: 'Agrega productos desde el catálogo para comenzar una compra.',
+  CART_EMPTY_ACTION: 'Explorar el catálogo',
+  CART_PRODUCT: 'Producto',
+  CART_PRICE: 'Precio',
+  CART_QUANTITY: 'Cantidad',
+  CART_SUBTOTAL: 'Subtotal',
+  CART_REMOVE: 'Quitar',
+  CART_TOTAL: 'Total provisional',
+  CART_TOTAL_NOTE:
+    'El total mostrado es provisional. El servidor recalcula precios, existencias y total al confirmar el pedido.',
+  CART_CONFIRM: 'Confirmar pedido',
+  CART_CONFIRMING: 'Confirmando…',
+  CART_LOGIN_TO_CONFIRM: 'Ingresar para confirmar',
+  CART_ERROR: 'No se pudo confirmar el pedido.',
+  CART_SUCCESS: 'Pedido confirmado correctamente.',
+  CART_STOCK_LIMIT: 'No puedes superar las existencias disponibles.',
+
+  ORDERS_EYEBROW: 'Historial',
+  ORDERS_TITLE: 'Mis pedidos',
+  ORDERS_SUBTITLE: 'Solo se muestran los pedidos de la cuenta con la que ingresaste.',
+  ORDERS_USER: 'Sesión de',
+  ORDERS_LOADING: 'Cargando tus pedidos…',
+  ORDERS_EMPTY_TITLE: 'Todavía no tienes pedidos',
+  ORDERS_EMPTY_MESSAGE: 'Cuando confirmes un pedido aparecerá aquí.',
+  ORDERS_EMPTY_ACTION: 'Ir al catálogo',
+  ORDERS_ERROR: 'No se pudieron cargar tus pedidos.',
+  ORDERS_RETRY: 'Reintentar',
+  ORDERS_ORDER: 'Pedido',
+  ORDERS_DATE: 'Fecha',
+  ORDERS_STATUS: 'Estado',
+  ORDERS_TOTAL: 'Total',
+  ORDERS_LINES: 'Líneas del pedido',
+  ORDERS_LINE_PRODUCT: 'Producto',
+  ORDERS_LINE_QUANTITY: 'Cantidad',
+  ORDERS_LINE_UNIT: 'Precio unitario',
+  ORDERS_LINE_TOTAL: 'Subtotal',
+  ORDERS_CREATED: 'Pedido confirmado correctamente.',
 
   SEARCH_PLACEHOLDER: 'Buscar películas...',
   SEARCH_LABEL: 'Buscar películas',
@@ -193,7 +272,7 @@ export const UI_TEXT = {
   RELEASE_DATE_LABEL: 'Fecha de estreno',
   GENRES_LABEL: 'Géneros',
 
-  FOOTER_PROJECT: 'Proyecto académico — DAE Semana 13',
+  FOOTER_PROJECT: 'Proyecto académico — DAE Semana 14',
   FOOTER_DISCLAIMER:
     'Todos los datos mostrados son ficticios y utilizados con fines educativos.',
 }
