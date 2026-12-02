@@ -17,6 +17,8 @@ class OrderViewSet(
 
     permission_classes = [IsAuthenticated]
     serializer_class = OrderSerializer
+    # Declared for schema generation; the real queryset is scoped per user below.
+    queryset = Order.objects.all()
 
     def get_queryset(self):
         return (

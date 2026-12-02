@@ -118,7 +118,7 @@ CONTENT_SECURITY_POLICY = "default-src 'self'; frame-ancestors 'none'"
 # it keeps frame-ancestors 'none' but allows the CDN drf-spectacular uses.
 CONTENT_SECURITY_POLICY_DOCS = (
     "default-src 'self'; frame-ancestors 'none'; "
-    "script-src 'self' https://cdn.jsdelivr.net; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
     "img-src 'self' data: https://cdn.jsdelivr.net; "
     "font-src 'self' https://cdn.jsdelivr.net"
@@ -215,8 +215,8 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API de cuestionarios",
-    "DESCRIPTION": "El contrato de la API del laboratorio: lo que usan el cliente de consola y el agente.",
+    "TITLE": "API de Tienda Nova",
+    "DESCRIPTION": "Contrato de la API del catálogo, la autenticación y los pedidos.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
