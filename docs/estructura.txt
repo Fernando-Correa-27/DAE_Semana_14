@@ -1,63 +1,75 @@
-dae-s12-servicios-web/
-├── backend/                         # API Django REST del laboratorio 8
-│   ├── agent/                       # integración opcional con un LLM
-│   ├── config/
-│   │   ├── settings.py              # CORS por variable de entorno
-│   │   ├── urls.py                  # /api/, /api/schema/, /api/docs/
-│   │   ├── middleware.py
-│   │   └── wsgi.py
-│   ├── quiz/
-│   │   ├── management/commands/seed_quiz.py
-│   │   ├── tests/                   # incluye test_cors.py
-│   │   ├── models.py                # Exam, Question, Choice
-│   │   ├── permissions.py           # AgentPermission
+DAE_Semana_14/                        # Tienda Nova: catálogo, carrito y pedidos
+├── backend/
+│   ├── accounts/                     # login, logout y autenticación por token
+│   │   ├── authentication.py         # TokenAuthentication aislado para migrar a JWT
 │   │   ├── serializers.py
-│   │   ├── services.py
-│   │   ├── urls.py                  # router: exams, questions, options
-│   │   ├── views.py
-│   │   └── web_urls.py
+│   │   ├── views.py                  # POST /api/auth/login/ y /api/auth/logout/
+│   │   └── tests/
+│   ├── orders/                       # pedidos y control de stock
+│   │   ├── models.py                 # Order y OrderItem
+│   │   ├── serializers.py            # entrada: product_id + quantity
+│   │   ├── services.py               # transacción atómica, bloqueo y descuento
+│   │   ├── views.py                  # /api/orders/ filtrado por usuario
+│   │   ├── admin.py                  # OrderItemInline
+│   │   └── tests/
+│   ├── catalog/                      # categorías y productos
+│   ├── quiz/                         # exámenes y rutas heredadas
+│   ├── agent/                        # integración opcional con un LLM
+│   ├── config/
+│   │   ├── settings.py               # CORS exacto, token auth, CSP y paginación
+│   │   ├── urls.py                   # /api/, /api/schema/, /api/docs/
+│   │   └── middleware.py
 │   ├── docs/
 │   ├── .env.example
 │   ├── manage.py
 │   └── requirements.txt
-├── frontend/                        # React + Vite del laboratorio 11
+├── frontend/
 │   ├── public/
 │   ├── scripts/
-│   │   └── capture-s12-evidence.mjs # capturas y pruebas con Playwright
+│   │   └── capture-*.mjs             # evidencia con Playwright
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── ExamForm/
-│   │   │   ├── ExamsError/
-│   │   │   ├── ExamsLayout/
-│   │   │   ├── ExamsSkeleton/
-│   │   │   ├── ExamsTable/
-│   │   │   ├── Header/              # menú con enlace a /exams
+│   │   │   ├── Header/               # contador del carrito y sesión
+│   │   │   ├── ProductCard/
+│   │   │   ├── RequireAuth.jsx       # protección de /orders
 │   │   │   └── ...
+│   │   ├── contexts/
+│   │   │   ├── AuthContext.jsx       # sesión restaurada desde localStorage
+│   │   │   └── CartContext.jsx       # carrito compartido y persistente
 │   │   ├── hooks/
-│   │   │   ├── useExams.js
-│   │   │   ├── useTheme.js
-│   │   │   └── ...
+│   │   │   ├── useAuth.js
+│   │   │   ├── useCart.js
+│   │   │   ├── useProduct.js
+│   │   │   └── useProducts.js
 │   │   ├── pages/
-│   │   │   ├── ExamCreatePage/
-│   │   │   └── ExamsPage/
+│   │   │   ├── CatalogPage/
+│   │   │   ├── ProductDetailPage/
+│   │   │   ├── LoginPage/
+│   │   │   ├── CartPage/
+│   │   │   ├── OrdersPage/
+│   │   │   └── ...
 │   │   ├── services/
-│   │   │   ├── apiClient.js         # instancia única de Axios
-│   │   │   ├── examsService.js      # listar, crear y eliminar
-│   │   │   └── premieresService.js
+│   │   │   ├── apiClient.js          # única instancia de Axios con Authorization
+│   │   │   ├── authService.js        # login y logout
+│   │   │   ├── orderService.js       # listar, detalle y crear pedido
+│   │   │   ├── productService.js     # catálogo y CRUD
+│   │   │   └── ...
 │   │   ├── styles/
-│   │   │   └── exams.css
+│   │   │   └── commerce.css
 │   │   ├── utils/
+│   │   │   ├── authStorage.js
+│   │   │   ├── cartStorage.js
 │   │   │   ├── apiError.js
-│   │   │   └── constants.js
-│   │   ├── App.jsx                  # cartelera de cine (sin cambios de fondo)
-│   │   └── main.jsx                 # BrowserRouter y rutas
+│   │   │   └── ...
+│   │   ├── App.jsx                   # rutas de la tienda y las heredadas
+│   │   └── main.jsx                  # BrowserRouter y proveedores
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.js
-├── docs/
-│   ├── capturas/                    # capturas de los estados y errores
-│   ├── evidencias.md
-│   └── estructura.txt
-├── ENTREGABLE.md
+├── docs/                             # documentación de laboratorios anteriores
+├── entregable/
+│   ├── capturas/                     # evidencia numerada 01–18
+│   └── ENTREGABLE.md
+├── ENTREGABLE.md                     # acceso directo al entregable
 ├── README.md
 └── .gitignore
