@@ -1,6 +1,6 @@
 # DAE Semana 14 — Autenticación, carrito y pedidos
 
-**Alumno:** [NOMBRE DEL ALUMNO]  
+**Alumno:** Fernando Correa Huincho  
 **Curso:** Desarrollo de Aplicaciones Empresariales  
 **Laboratorio:** DAE Semana 14 — Carrito de compras y pedidos  
 **Título del desarrollo:** Tienda Nova, comercio electrónico con Django REST Framework y React  
