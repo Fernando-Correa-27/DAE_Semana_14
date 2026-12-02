@@ -1,161 +1,177 @@
-# DAE Semana 13 — Catálogo de comercio electrónico
+# Tienda Nova — DAE Semana 14
 
-Aplicación de comercio electrónico del **Laboratorio 13**, construida sobre el proyecto de la semana 12. El repositorio reúne dos proyectos que se hablan por HTTP:
+Aplicación de comercio electrónico construida con **Django REST Framework** y **React + Vite**. Sobre el catálogo del laboratorio anterior se incorporaron autenticación por token, carrito persistente, confirmación de pedidos y control transaccional de existencias.
 
-- **Servidor (`backend/`)**: API REST en Django + Django REST Framework. Añade la app `catalog` con categorías y productos, imágenes servidas desde `MEDIA_ROOT`, admin de Django y datos semilla reproducibles.
-- **Cliente (`frontend/`)**: aplicación React + Vite. Consume la API mediante una capa de servicios con Axios y ofrece catálogo, filtro por categoría, alta, edición y borrado sin recargar la página.
+> Proyecto académico. Los datos, usuarios y credenciales son ficticios y se usan únicamente con fines didácticos.
 
-La API de cuestionarios de la semana 12 se conserva y sigue funcionando con su autenticación por token. El catálogo es de solo lectura pública para el cliente (sin token), de modo que la práctica no depende de credenciales.
+---
 
-## Reparto de responsabilidades
+## 1. Alcance del laboratorio
 
-| Lado | Responsabilidad | Puerto por defecto |
-|---|---|---|
-| Django (`backend/`) | Modelos, migraciones, admin, serializadores, vistas, filtro `?category=`, imágenes y datos semilla | `8000` |
-| React (`frontend/`) | Rutas, componentes, estados de carga/error/vacío, formularios y llamadas HTTP | `5173` |
+El objetivo es completar el flujo de compra de la tienda:
 
-El cliente espera la API en `http://127.0.0.1:8000/api`. El servidor solo acepta peticiones del origen exacto del cliente, `http://localhost:5173` (sin comodín). Si Vite arranca en otro puerto, hay que declararlo en `CORS_ALLOWED_ORIGINS`.
+- Iniciar y cerrar sesión contra la API con un token.
+- Mantener el carrito entre recargas del navegador.
+- Confirmar un pedido con precios y total calculados en el servidor.
+- Descontar existencias de forma atómica e impedir pedidos sin stock.
+- Consultar únicamente los pedidos de la cuenta autenticada.
+- Proteger las pantallas privadas y las rutas de la API.
 
-## Estructura de carpetas
+El catálogo, los exámenes y las rutas heredadas del proyecto base siguen funcionando.
+
+## 2. Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Django 6, Django REST Framework, drf-spectacular, django-cors-headers |
+| Autenticación | Token de DRF (`Authorization: Token <token>`) aislado en `accounts/authentication.py` |
+| Base de datos | SQLite (desarrollo) |
+| Frontend | React 19, React Router 7, Vite 8, Axios |
+| Pruebas | Django `TestCase`, Vitest + Testing Library, Playwright (evidencia local) |
+
+## 3. Funcionalidades
+
+- **Autenticación:** `POST /api/auth/login/` devuelve el usuario público y su token; `POST /api/auth/logout/` elimina el token.
+- **Sesión en el cliente:** el token y la identidad se guardan en `localStorage` y se restauran al recargar.
+- **Carrito compartido:** un `CartContext` único alimenta la cabecera, el catálogo, el detalle y el carrito; el contenido sobrevive a una recarga.
+- **Pedidos:** `POST /api/orders/` recibe solo `product_id` y `quantity`. El servidor toma el precio real, calcula el total y descuenta stock.
+- **Control de stock:** transacción atómica, bloqueo de fila y actualización condicional; el pedido falla completo si una línea no tiene existencias.
+- **Aislamiento:** `GET /api/orders/` y `GET /api/orders/{id}/` solo devuelven pedidos del usuario del token.
+- **Panel de administración:** pedidos con sus líneas en línea, usuarios y productos.
+- **Contrato REST:** Swagger UI en `/api/docs/` y esquema OpenAPI en `/api/schema/`.
+- **CORS:** origen exacto del frontend, sin comodín, con `Authorization` permitido en el preflight.
+
+## 4. Estructura
 
 ```text
-DAE_Semana_13/
+DAE_Semana_14/
 ├── backend/
-│   ├── catalog/
-│   │   ├── management/commands/seed_catalog.py   # 3 categorías + 9 productos
-│   │   ├── migrations/                           # migraciones versionadas
-│   │   ├── seed_images/                          # imágenes originales generadas con Pillow
-│   │   ├── tests/test_api.py                     # pruebas de la API del catálogo
-│   │   ├── admin.py
-│   │   ├── models.py                             # Category 1—N Product
-│   │   ├── serializers.py                        # categoría anidada + category_id de escritura
-│   │   ├── urls.py                               # DefaultRouter
-│   │   └── views.py                              # ModelViewSet, filtro y select_related
-│   ├── config/                                   # settings, urls, middleware CSP
-│   ├── media/                                    # imágenes subidas (ignorado por git)
-│   ├── quiz/                                     # app de la semana 12 (se conserva)
-│   ├── requirements.txt
-│   └── manage.py
+│   ├── accounts/        login, logout y autenticación por token
+│   ├── orders/          pedidos, líneas, servicios y control de stock
+│   ├── catalog/         categorías y productos
+│   ├── config/          settings, urls, CORS, CSP y esquema OpenAPI
+│   ├── .env.example
+│   ├── manage.py
+│   └── requirements.txt
 ├── frontend/
-│   ├── scripts/capture-s13-evidence.mjs          # capturas de evidencia con Playwright
 │   ├── src/
-│   │   ├── components/                           # CatalogLayout, ProductCard, ProductForm…
-│   │   ├── hooks/                                # useProducts, useCategories, useProduct
-│   │   ├── pages/                                # CatalogPage, ProductCreatePage, ProductEditPage
-│   │   ├── services/                             # apiClient, productService, categoryService
-│   │   └── utils/
-│   ├── package.json
-│   └── vite.config.js
+│   │   ├── contexts/    AuthContext y CartContext
+│   │   ├── hooks/       useAuth, useCart, useProduct, useProducts
+│   │   ├── pages/       Login, detalle, carrito y pedidos
+│   │   ├── services/    apiClient, authService, orderService
+│   │   └── utils/       authStorage, cartStorage, apiError
+│   ├── .env.example
+│   └── package.json
 ├── entregable/
-│   ├── capturas/                                 # evidencia numerada 01–14
-│   ├── diagrama-catalogo.png
+│   ├── capturas/        evidencia visual del laboratorio
 │   └── ENTREGABLE.md
 └── README.md
 ```
 
-## Requisitos
+## 5. Puesta en marcha
 
-| Herramienta | Versión usada |
-|---|---|
-| Python | 3.15.2 |
-| Django | 6.1.3 |
-| Node.js | 26.13.1 |
-| npm | 11.20.0 |
-
-Las dependencias de Python están en `backend/requirements.txt` (incluye **Pillow** para `ImageField` y para generar las imágenes semilla). Las de Node están en `frontend/package.json`.
-
-## Servidor: puesta en marcha
-
-Desde la raíz del repositorio:
+### 5.1 Backend
 
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_catalog
-python manage.py runserver 127.0.0.1:8000
-```
-
-Si PowerShell bloquea la activación del entorno virtual, se puede usar directamente `.\.venv\Scripts\python.exe` en lugar de `python`.
-
-La API queda en `http://127.0.0.1:8000/api/` y el admin en `http://127.0.0.1:8000/admin/`. Para entrar al admin hace falta un superusuario:
-
-```powershell
+python manage.py seed_catalog      # carga categorías y productos de ejemplo
 python manage.py createsuperuser
 ```
 
-### Datos semilla
+El origen del frontend debe declararse de forma explícita. Para el puerto usado en la evidencia:
 
-`seed_catalog` crea **3 categorías** (Tecnología, Hogar y Accesorios) y **9 productos** con precio, existencias e imagen. El comando es idempotente: si se ejecuta otra vez, actualiza los mismos registros en lugar de duplicarlos.
+```powershell
+$env:CORS_ALLOWED_ORIGINS = "http://127.0.0.1:5176"
+python manage.py runserver 127.0.0.1:8001
+```
 
-- Las imágenes se generan con **Pillow** en `backend/catalog/seed_images/` y se versionan en git.
-- Al ejecutar el comando se copian a `backend/media/products/`, que es el `MEDIA_ROOT` local.
-- En modo `DEBUG=1`, Django sirve `/media/` mediante `static()` en `config/urls.py`.
+En Bash:
 
-La API de cuestionarios de la semana 12 se puede sembrar aparte con `python manage.py seed_quiz --show-tokens` (opcional para este laboratorio).
+```bash
+CORS_ALLOWED_ORIGINS=http://127.0.0.1:5176 python manage.py runserver 127.0.0.1:8001
+```
 
-### Variables de entorno del servidor
+La API queda en `http://127.0.0.1:8001/api/` y la documentación en `http://127.0.0.1:8001/api/docs/`.
 
-| Variable | Valor por defecto | Uso |
-|---|---|---|
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Orígenes exactos separados por comas. El comodín `*` está prohibido. |
-| `DJANGO_DEBUG` | `1` | `0` para desactivar el modo de desarrollo. |
-| `DJANGO_SECRET_KEY` | — | Obligatoria si `DJANGO_DEBUG=0`. En desarrollo se usa `.secret_key`, ignorado por git. |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,testserver` | Obligatoria si `DJANGO_DEBUG=0`. |
-
-Hay un `backend/.env.example` con los valores de referencia. No se guardan credenciales en el repositorio.
-
-## Cliente: puesta en marcha
-
-En otra terminal, desde la raíz:
+### 5.2 Frontend
 
 ```powershell
 cd frontend
 npm install
 Copy-Item .env.example .env
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5176
 ```
 
-Vite sirve la aplicación en `http://localhost:5173`. El archivo `frontend/.env` (ignorado por git) define:
+Contenido esperado de `frontend/.env`:
 
-```dotenv
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
-VITE_API_TOKEN=opcional-solo-para-la-api-de-examenes
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8001/api
+VITE_APP_TITLE=Tienda Nova
 ```
 
-`VITE_API_TOKEN` solo es necesario para la sección de exámenes de la semana 12. El catálogo no lo usa.
+La aplicación queda en `http://127.0.0.1:5176/`.
 
-### Rutas del cliente
+> Los puertos `8001` y `5176` se eligieron para no chocar con otros proyectos locales. Si se usan `8000` y `5173`, basta ajustar `VITE_API_BASE_URL` y `CORS_ALLOWED_ORIGINS` en consecuencia.
 
-| Ruta | Pantalla |
+## 6. Usuarios de prueba
+
+Los usuarios y contraseñas se entregan en clase y **no se versionan** en el repositorio. Para crear cuentas equivalentes:
+
+```powershell
+python manage.py shell -c "from django.contrib.auth import get_user_model; U=get_user_model(); U.objects.create_user('usuario_a', password='...'); U.objects.create_user('usuario_b', password='...')"
+```
+
+El superusuario se crea con `createsuperuser` y se usa para el panel de administración.
+
+## 7. API principal
+
+| Método | Ruta | Autenticación | Descripción |
+|---|---|---|---|
+| `POST` | `/api/auth/login/` | No | Devuelve `{ user, token }`. |
+| `POST` | `/api/auth/logout/` | Token | Invalida el token presentado. |
+| `GET` | `/api/products/` | Lectura pública | Catálogo paginado; admite `?category=` y `?page=`. |
+| `GET` | `/api/orders/` | Token | Pedidos del usuario autenticado. |
+| `POST` | `/api/orders/` | Token | Crea un pedido con `{ "items": [{ "product_id": 1, "quantity": 2 }] }`. |
+| `GET` | `/api/orders/{id}/` | Token | Detalle de un pedido propio; un pedido ajeno responde `404`. |
+
+Las peticiones autenticadas usan la cabecera:
+
+```http
+Authorization: Token <token>
+```
+
+### Respuestas relevantes
+
+| Código | Caso |
 |---|---|
-| `/` | Cartelera de cine (semana 11) |
-| `/exams` | Exámenes (semana 12) |
-| `/catalog` | Catálogo de productos |
-| `/catalog/new` | Alta de producto |
-| `/catalog/:id/edit` | Edición de producto |
+| `201` | Pedido creado y stock descontado. |
+| `400` | Cuerpo inválido, producto repetido o cantidad no válida. |
+| `401` | Falta el token, es inválido o las credenciales de login son incorrectas. |
+| `409` | No hay existencias suficientes; no se crea el pedido ni se descuenta stock. |
 
-## API del catálogo
+## 8. Flujo de compra
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| `GET` | `/api/categories/` | Lista completa de categorías (sin paginar, para el desplegable). |
-| `POST` | `/api/categories/` | Crea una categoría. |
-| `GET` | `/api/categories/{id}/` | Detalle de una categoría. |
-| `PUT/PATCH` | `/api/categories/{id}/` | Actualiza una categoría. |
-| `DELETE` | `/api/categories/{id}/` | Elimina una categoría. |
-| `GET` | `/api/products/` | Lista paginada de productos con la categoría anidada. |
-| `GET` | `/api/products/?category={id}` | Filtra por categoría. |
-| `POST` | `/api/products/` | Crea un producto (multipart si incluye imagen). |
-| `GET` | `/api/products/{id}/` | Detalle de un producto. |
-| `PUT/PATCH` | `/api/products/{id}/` | Actualiza un producto. |
-| `DELETE` | `/api/products/{id}/` | Elimina un producto. |
+1. El visitante explora el catálogo o el detalle de un producto.
+2. Al agregar una unidad, el `CartContext` actualiza el contador de la cabecera y guarda el carrito en `localStorage`.
+3. Si recarga la página, el carrito se restaura desde el almacenamiento local.
+4. Para confirmar, inicia sesión; `/orders` está protegido por `RequireAuth` y la API exige token.
+5. El cliente envía solo identificadores y cantidades. El servidor lee el precio actual, valida existencias, crea el pedido y sus líneas dentro de una transacción y descuenta el stock.
+6. Si todo sale bien, el carrito se vacía y se muestra el pedido confirmado. Si falla por stock, el carrito se conserva y se muestra el mensaje del servidor.
 
-Cada producto se devuelve con `category: {id, name, description}` en la misma respuesta. Para escribir se envía `category_id`, un campo de solo escritura. El listado usa `PageNumberPagination` con `PAGE_SIZE = 5`.
+## 9. Decisiones de diseño
 
-## Pruebas y calidad
+- **Precio y total en el servidor:** el cuerpo del pedido no acepta precios; un precio manipulado por el cliente se ignora. La línea guarda una copia del precio del momento de la compra.
+- **Stock atómico:** `transaction.atomic`, `select_for_update` y un `UPDATE ... WHERE stock >= quantity`. La condición protege también SQLite, donde el bloqueo de fila no es real. Una restricción `CHECK (stock >= 0)` actúa como última barrera.
+- **Pedido completo o nada:** si una línea no tiene stock, se revierte la transacción completa y no se crea el pedido.
+- **Token aislado:** toda la configuración apunta a `accounts.authentication.TokenAuthentication`, de modo que la migración a JWT del siguiente laboratorio se hace en un solo módulo.
+- **Axios centralizado:** ningún componente importa Axios ni construye URLs; solo existen llamadas en `src/services/`.
+- **CORS exacto:** se prohíbe el comodín y se permite `Authorization` en el preflight.
+
+## 10. Pruebas y verificación
 
 ```powershell
 # Backend
@@ -164,22 +180,24 @@ cd backend
 
 # Frontend
 cd frontend
-npm run test
 npm run lint
+npm test
 npm run build
 ```
 
-Las capturas de evidencia se generan con Playwright desde `frontend/`:
+Resultados de la entrega:
 
-```powershell
-node scripts/capture-s13-evidence.mjs catalog
-node scripts/capture-s13-evidence.mjs api
-$env:S13_ADMIN_USER="admin"; $env:S13_ADMIN_PASSWORD="…"; node scripts/capture-s13-evidence.mjs admin
-node scripts/capture-s13-evidence.mjs error   # con Django apagado
-```
+- Backend: **391 pruebas OK** (incluye las 11 pruebas nuevas de autenticación y pedidos).
+- Frontend: **71 pruebas OK** en 14 archivos.
+- Lint: sin errores ni advertencias.
+- Compilación: correcta.
 
-## Entregable
+La evidencia visual, los casos de prueba y las conclusiones están en [`entregable/ENTREGABLE.md`](entregable/ENTREGABLE.md).
 
-- `entregable/ENTREGABLE.md`: diagrama del catálogo, tabla de la API y explicación de cada captura.
-- `entregable/diagrama-catalogo.png`: diagrama exportado como imagen.
-- `entregable/capturas/`: evidencia numerada del admin, la API, el catálogo, los estados, el alta, la edición, el borrado y la estructura del proyecto en VS Code.
+## 11. Seguridad
+
+- `.env`, `db.sqlite3`, `backend/media/`, `.secret_key` y los registros locales están en `.gitignore`.
+- No se versionan contraseñas ni tokens.
+- En las capturas se enmascaran contraseñas, tokens de autenticación y tokens CSRF.
+- La API no devuelve la contraseña ni campos sensibles del usuario.
+- El mensaje de login incorrecto es genérico: no revela si el usuario existe.
